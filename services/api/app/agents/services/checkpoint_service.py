@@ -55,7 +55,7 @@ class CheckpointService:
         """Yields an initialized durable LangGraph checkpointer (PostgresSaver or SqliteSaver)."""
         db_url = settings.database_url.strip()
 
-        if db_url.startswith("postgresql"):
+        if self._sqlite_path is None and db_url.startswith("postgresql"):
             from langgraph.checkpoint.postgres import PostgresSaver
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool
