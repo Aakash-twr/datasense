@@ -49,7 +49,7 @@ class Membership(Base):
         index=True,
     )
     role: Mapped[MembershipRole] = mapped_column(
-        Enum(MembershipRole, name="membership_role", values_callable=lambda obj: [e.value for e in obj]),
+        Enum(MembershipRole, name="membership_role", create_type=False, values_callable=lambda obj: [e.value for e in obj]),
         default=MembershipRole.VIEWER,
         nullable=False,
     )
