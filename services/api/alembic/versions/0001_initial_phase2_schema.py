@@ -55,7 +55,7 @@ def upgrade() -> None:
 
     # 3. Memberships table
     if is_postgres:
-        membership_role = sa.Enum("owner", "admin", "analyst", "viewer", name="membership_role")
+        membership_role = sa.Enum("owner", "admin", "analyst", "viewer", name="membership_role", create_type=False)
         membership_role.create(bind, checkfirst=True)
         role_type = membership_role
     else:
