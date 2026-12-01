@@ -130,6 +130,7 @@ app.add_middleware(
     allow_headers=[
         "Authorization",
         "Content-Type",
+        "X-Organization-Id",
         "X-Requested-With",
         "X-Request-Id",
         "X-Correlation-Id",

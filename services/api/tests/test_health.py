@@ -62,6 +62,7 @@ def test_cors_headers_present() -> None:
         headers={
             "Origin": "http://localhost:5173",
             "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization,content-type,x-organization-id,x-requested-with",
         },
     )
     assert response.status_code in (200, 204)
