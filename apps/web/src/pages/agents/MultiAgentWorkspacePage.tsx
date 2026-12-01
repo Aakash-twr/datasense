@@ -103,9 +103,16 @@ export const MultiAgentWorkspacePage: React.FC = () => {
   const [activeResults, setActiveResults] = useState<AgentRunResultsResponse | null>(null)
   const [queueFilter, setQueueFilter] = useState<RunQueueFilter>('all')
 
-  // Interactive graph node / step inspection
-  const [selectedNode, setSelectedNode] = useState<AgentWorkflowNodeData | null>(null)
-  const [selectedStep, setSelectedStep] = useState<AgentRunStepItem | null>(null)
+  // Interactive graph node / step inspection (scoped to activeRun.id so switching runs resets synchronously)
+  const [selection, setSelection] = useState<{
+    runId: string | null
+    node: AgentWorkflowNodeData | null
+    step: AgentRunStepItem | null
+  }>({ runId: null, node: null, step: null })
+
+  const currentRunId = activeRun?.id ?? null
+  const selectedNode = selection.runId === currentRunId ? selection.node : null
+  const selectedStep = selection.runId === currentRunId ? selection.step : null
 
   // Launcher form state
   const [isLauncherExpanded, setIsLauncherExpanded] = useState(true)
@@ -204,12 +211,6 @@ export const MultiAgentWorkspacePage: React.FC = () => {
     }
     void fetchResults()
   }, [selectedProjectId, activeRun])
-
-  // Reset inspector focus when switching run IDs
-  useEffect(() => {
-    setSelectedNode(null)
-    setSelectedStep(null)
-  }, [activeRun?.id])
 
   // Poll active run while running/planning
   useEffect(() => {
@@ -679,8 +680,7 @@ export const MultiAgentWorkspacePage: React.FC = () => {
             results={activeResults}
             selectedAgentId={selectedNode?.id ?? null}
             onSelectAgent={(node) => {
-              setSelectedNode(node)
-              setSelectedStep(null)
+              setSelection({ runId: currentRunId, node, step: null })
             }}
           />
 
@@ -693,8 +693,7 @@ export const MultiAgentWorkspacePage: React.FC = () => {
                 onClose={
                   selectedNode || selectedStep
                     ? () => {
-                        setSelectedNode(null)
-                        setSelectedStep(null)
+                        setSelection({ runId: currentRunId, node: null, step: null })
                       }
                     : undefined
                 }
@@ -706,8 +705,7 @@ export const MultiAgentWorkspacePage: React.FC = () => {
                 currentStep={activeRun.current_step}
                 selectedStepId={selectedStep?.id ?? null}
                 onSelectStep={(step) => {
-                  setSelectedStep(step)
-                  setSelectedNode(null)
+                  setSelection({ runId: currentRunId, node: null, step })
                 }}
               />
 

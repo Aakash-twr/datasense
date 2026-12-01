@@ -303,7 +303,7 @@ describe('Stage 5 — Multi-Agent Analytics & Workflow Approval UI', () => {
 
     // Click Supervisor node -> detail panel displays sanitized metadata & redacts secrets/raw_rows
     fireEvent.click(within(graph).getByRole('button', { name: /Supervisor/i }))
-    const detailPanel = screen.getByLabelText('Agent details panel')
+    const detailPanel = await screen.findByLabelText('Agent details panel')
     expect(within(detailPanel).getByText('Orchestrator & Planner')).toBeInTheDocument()
     expect(within(detailPanel).getAllByText('[Redacted]').length).toBe(2)
     expect(within(detailPanel).queryByText('should-be-redacted')).not.toBeInTheDocument()
