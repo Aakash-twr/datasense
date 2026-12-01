@@ -40,7 +40,12 @@ import type {
   User,
 } from '@/types'
 
-const API_BASE = '/api/v1'
+const rawApiUrl = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
+const API_BASE = rawApiUrl
+  ? rawApiUrl.endsWith('/api/v1')
+    ? rawApiUrl
+    : `${rawApiUrl}/api/v1`
+  : '/api/v1'
 
 // In-memory access token storage (never localStorage)
 let inMemoryAccessToken: string | null = null
@@ -65,6 +70,7 @@ async function refreshAccessToken(): Promise<string | null> {
     try {
       const response = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'DataSense',
@@ -119,6 +125,7 @@ async function request<T>(
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
+    credentials: 'include',
     ...init,
     headers,
   })
