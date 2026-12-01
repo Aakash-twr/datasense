@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { ProjectsPage } from '@/pages/projects/ProjectsPage'
 import { useAuthStore } from '@/stores/authStore'
@@ -134,5 +135,39 @@ describe('ProjectsPage', () => {
         'org-1',
       )
     })
+  })
+
+  it('retains input focus while typing in the Create New Project modal', async () => {
+    const user = userEvent.setup()
+    vi.mocked(apiService.projects.list).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      page_size: 50,
+      total_pages: 0,
+    })
+
+    render(
+      <MemoryRouter>
+        <ProjectsPage />
+      </MemoryRouter>,
+    )
+
+    const createBtn = await screen.findByRole('button', { name: /new project/i })
+    await user.click(createBtn)
+
+    const nameInput = screen.getByPlaceholderText(/e\.g\. Q4 Revenue Analysis/i)
+    await user.click(nameInput)
+    await user.type(nameInput, 'Alpha')
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(nameInput).toHaveFocus()
+    expect(nameInput).toHaveValue('Alpha')
+
+    const descInput = screen.getByPlaceholderText(/What analytical questions will this project investigate\?/i)
+    await user.click(descInput)
+    await user.type(descInput, 'Sales')
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(descInput).toHaveFocus()
+    expect(descInput).toHaveValue('Sales')
   })
 })
